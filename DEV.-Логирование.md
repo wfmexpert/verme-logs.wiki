@@ -36,7 +36,7 @@ class F(logging.Filter):
 
         return True
 ```
-блок LOGGING с указанием обработчика (`'applogs.handlers.DBLogsHandler'`)
+блок `LOGGING` с указанием обработчика (`'applogs.handlers.DBLogsHandler'`)
 
 пример:
 ```
