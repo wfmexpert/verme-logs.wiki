@@ -162,6 +162,14 @@ DATABASES = {
 }
 
 ```
+Внести изменения в `urls.py`, добавив в :
+```
+urlpatterns = [
+...
+url(r'^applogs/',       include('applogs.urls')),
+...
+]
+```
 Далее необходимо перезапустить портал и выполнить миграции приложения, и добавить их выполнение в verme.update
 ```
 sudo initctl restart outsourcing (wfmportal, vision)
