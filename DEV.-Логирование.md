@@ -1,14 +1,61 @@
 Логирование предполагает возможность экспорта записей через действия, приложение `applogs` требует для работы приложение`xlsexport`.
 
-Приложение `applogs` пишет логи в отдельную базу, поэтому необходимо внести изменеия в settings.py, добавив соответствующий роутер (`'applogs.db_router.LogsDBRouter'`) в секцию роутеров
+Приложение `applogs` пишет логи в отдельную базу `app_logs`, которую нужно предварительно создать.
+```
+sudo su - postgres -c 'createdb app_logs'
+sudo su - postgres -c 'psql -t postgres -c "GRANT ALL PRIVILEGES ON DATABASE app_logs to wfm"'
+```
+
+Далее необходимо внести изменения в settings.py, добавив соответствующий роутер (`'applogs.db_router.LogsDBRouter'`) в секцию роутеров
 
 пример:
 ```
 DATABASE_ROUTERS = [
     'wfm.default_db_router.DefaultDBRouter',
-    **'applogs.db_router.LogsDBRouter',**
+    'applogs.db_router.LogsDBRouter',
 ]
 ```
+изменить роутер по умолчанию `wfm/db_router.py`, добавив `app_logs` в IGNORED_APPS
+
+пример:
+```
+# coding=utf-8;
+
+
+class DefaultDBRouter():
+
+    IGNORED_APPS = ('applogs',)
+
+    def is_ignored_app(self, obj):
+        return obj._meta.app_label in self.IGNORED_APPS
+
+    def db_for_read(self, model, **hints):
+        if self.is_ignored_app(model):
+            return None
+        return 'default'
+
+    def db_for_write(self, model, **hints):
+        if self.is_ignored_app(model):
+            return None
+        return 'default'
+
+    def allow_relation(self, obj1, obj2, **hints):
+        if self.is_ignored_app(obj1) or self.is_ignored_app(obj2):
+            return None
+        return True
+
+    def allow_migrate(self, db, app_label, model_name=None, **hints):
+        if app_label in self.IGNORED_APPS and db == 'default':
+            return False
+
+        if app_label in self.IGNORED_APPS and db != 'default':
+            return True
+        if db != 'default':
+            return False
+        return True
+
+```
+
 класс фильтра логов
 
 пример:
@@ -114,4 +161,9 @@ DATABASES = {
     },
 }
 
+```
+Далее необходимо перезапустить портал и выполнить миграции приложения, и добавить их выполнение в verme.update
+```
+sudo initctl restart outsourcing (wfmportal, vision)
+WFM_DB_PASSWORD=<пароль к БД> ./manage.py migrate applogs --database applogs
 ```
