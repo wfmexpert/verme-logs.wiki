@@ -31,6 +31,11 @@ ADMIN_COLUMNS = [
     ('КОМПАНИИ', 'СОТРУДНИКИ', 'ЗАПРОСЫ НА ПЕРСОНАЛ', 'ПРОМОУТЕРЫ', 'ПРЕТЕНЗИИ'),
 ]
 ```
+Далее необходимо внести изменения в `urls.py`:
+```
+from wfm_admin.admin import wfm_admin
+url(r'^admin/',          wfm_admin.urls),
+```
 # Запуск формирования прав доступа
 ```
 WFM_DB_PASSWORD=<пароль к БД> ./manage.py generate_groups
