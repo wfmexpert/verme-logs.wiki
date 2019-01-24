@@ -6,7 +6,7 @@
 
 При этом нужно убедиться что установлены пакеты `xlswriter`, `xlwt` и `xlrd`.
 
-Для wfm_admin дополнительно добавить в `settings.py`:
+Для wfm_admin дополнительно добавить в `urls.py`:
 ```
 from wfm_admin.admin import wfm_admin
 urlpatterns = [
